@@ -1,0 +1,19 @@
+# Python virtual environment
+.venv/
+
+# Dữ liệu thô tải từ BTS (lớn, tải lại được bằng script)
+data/
+
+# Thư mục build của dbt
+target/
+logs/
+dbt_packages/
+
+# Key Google Cloud
+*.json
+
+# Nhật ký học tập
+notes/
+
+# File ẩn của macOS
+.DS_Store
