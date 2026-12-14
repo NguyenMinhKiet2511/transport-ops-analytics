@@ -11,5 +11,16 @@ End-to-end Analytics Engineering project on US flight operations data
 ## Tech stack
 Python · Google BigQuery · dbt · Power BI · Git
 
+
 ## Status
-🚧 Week 1 – Tooling, cloud setup & data exploration
+ Week 1 – Tooling, cloud setup & data exploration
+
+## Early findings (September 2026, 1 month sample)
+- On-time rate: 77.1% of completed flights; cancellation rate: 0.85%.
+- Late-arriving aircraft is the largest delay cause (40.9% of delay minutes), ahead of carrier (29.6%) and NAS (24.6%).
+- On-time rate drops through the day, from 92.3% (early morning) to 65.5% (19:00–19:59), consistent with delay propagation.
+
+Details: [docs/week1_exploration.md](docs/week1_exploration.md)
+
+
+
