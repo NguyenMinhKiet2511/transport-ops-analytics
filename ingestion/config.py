@@ -21,7 +21,7 @@ END = (2026,9)
 
 MONTHS = []
 
-for year in [2024, 2025, 2026]:
+for year in range(START[0],END[0]+1):
     for month in range(1, 13):
         if START <= (year, month) <= END:
             MONTHS.append((year, month))
