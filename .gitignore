@@ -17,3 +17,7 @@ notes/
 
 # File ẩn của macOS
 .DS_Store__pycache__/
+
+__pycache__/
+
+scratch*.py
