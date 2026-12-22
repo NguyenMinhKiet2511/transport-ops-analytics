@@ -9,6 +9,10 @@ import requests
 
 from ingestion.config import MONTHS, RAW_DIR
 
+from ingestion.log_utils import get_logger
+
+logger = get_logger("download_bts")
+
 BASE_URL = "https://transtats.bts.gov/PREZIP"
 FILE_PATTERN = "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_{year}_{month}.zip"
 
@@ -23,7 +27,7 @@ def download_month(year, month):
 
     # 1) Đã có file thì bỏ qua (idempotent)
     if target.exists():
-        print(f"[skip] {year}-{month:02d} đã có file")
+        logger.info(f"[skip] {year}-{month:02d} đã có file")
         return target
 
     url = f"{BASE_URL}/{file_name}"
@@ -32,7 +36,7 @@ def download_month(year, month):
     # 2) Tải, lỗi thì thử lại
     for attempt in range(1, MAX_RETRIES + 1):
         try:
-            print(f"[download] {year}-{month:02d} (lần {attempt}/{MAX_RETRIES})")
+            logger.info(f"[download] {year}-{month:02d} (lần {attempt}/{MAX_RETRIES})")
             with requests.get(url, stream=True, timeout=60) as response:
                 response.raise_for_status()
                 with open(temp, "wb") as f:
@@ -41,15 +45,15 @@ def download_month(year, month):
 
             # 3) Tải trọn vẹn rồi mới đổi tên .part -> .zip
             temp.rename(target)
-            print(f"[ok] {year}-{month:02d}")
+            logger.info(f"[ok] {year}-{month:02d}")
             return target
 
         except requests.HTTPError as error:
             if error.response.status_code == 404:
                 raise    # file không tồn tại -> thử lại cũng vô ích, dừng luôn
-            print(f"[retry] lỗi HTTP: {error}")
+            logger.info(f"[retry] lỗi HTTP: {error}")
         except requests.RequestException as error:
-            print(f"[retry] lỗi mạng: {error}")
+            logger.info(f"[retry] lỗi mạng: {error}")
 
         if attempt < MAX_RETRIES:
             time.sleep(WAIT_SECONDS)
@@ -61,7 +65,7 @@ def main():
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     for year, month in MONTHS:
         download_month(year, month)
-    print("Xong tất cả các tháng.")
+    logger.info("Xong tất cả các tháng.")
 
 
 if __name__ == "__main__":

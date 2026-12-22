@@ -10,6 +10,10 @@ from google.cloud import bigquery
 
 from ingestion.config import LOOKUPS, LOOKUP_DIR, PROJECT_ID, DATASET
 
+from ingestion.log_utils import get_logger
+
+logger = get_logger("load_lookups")
+
 def download_lookup(name, url):
     """Tải 1 bảng tra cứu về máy, trả về đường dẫn file CSV."""
     # tạo đường dẫn file: LOOKUP_DIR / tên file (name + ".csv") -> được csv_path
@@ -22,7 +26,7 @@ def download_lookup(name, url):
     with open(csv_path,'wb') as f:
         f.write(response.content)
     # in thông báo đã tải
-    print(f"[ok] đã tải {name}")
+    logger.info(f"[ok] đã tải {name}")
 
     # trả về csv_path
     return csv_path
@@ -34,7 +38,7 @@ def load_lookup(client, name, csv_path):
     try:
         df = pd.read_csv(csv_path, keep_default_na=False)
     except UnicodeDecodeError:
-        print(f"[info] {name}: không phải UTF-8, đọc lại bằng latin-1")
+        logger.info(f"[info] {name}: không phải UTF-8, đọc lại bằng latin-1")
         df = pd.read_csv(csv_path, encoding="latin-1",keep_default_na=False)
     # tạo table_id dạng project.dataset.tên_bảng, tên bảng VIẾT THƯỜNG -> được table_id
     table_id = f"{PROJECT_ID}.{DATASET}.{name.lower()}"
@@ -47,7 +51,7 @@ def load_lookup(client, name, csv_path):
     # chờ job xong
     job.result()
     # in tên bảng và số dòng
-    print(f"[ok] {table_id}: {job.output_rows} dòng")
+    logger.info(f"[ok] {table_id}: {job.output_rows} dòng")
     # trả về số dòng
     return job.output_rows
 

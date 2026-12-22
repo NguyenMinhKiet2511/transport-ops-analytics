@@ -26,3 +26,13 @@ for year in range(START[0],END[0]+1):
         if START <= (year, month) <= END:
             MONTHS.append((year, month))
 
+
+# ---------- Bảng tra cứu ----------
+LOOKUP_DIR = DATA_DIR / "lookups"
+
+LOOKUPS = {
+    "L_UNIQUE_CARRIERS": "https://www.transtats.bts.gov/Download_Lookup.asp?Y11x72=Y_haVdhR_PNeeVRef",
+    "L_AIRPORT_ID": "https://www.transtats.bts.gov/Download_Lookup.asp?Y11x72=Y_NVecbeg_VQ",
+}
+
+LOG_DIR = REPO_ROOT / "logs"

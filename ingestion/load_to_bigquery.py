@@ -14,6 +14,10 @@ import pandas as pd
 from ingestion.config import COLUMNS, RAW_DIR
 from ingestion.download_bts import FILE_PATTERN
 
+from ingestion.log_utils import get_logger
+
+logger = get_logger("load_to_bigquery")
+
 def read_month(year,month):
     """Đọc file zip của 1 tháng, trả về DataFrame đã chọn cột và ép kiểu."""
     zip_path = RAW_DIR / FILE_PATTERN.format(year=year,month=month)
@@ -55,7 +59,7 @@ def load_month(client, df, year, month):
     #Gửi lên bigquery
     job = client.load_table_from_dataframe(df, table_id, job_config=job_config)
     job.result()
-    print(f"[ok] {year}-{month:02d}: {job.output_rows} dòng -> {table_id}")
+    logger.info(f"[ok] {year}-{month:02d}: {job.output_rows} dòng -> {table_id}")
     return job.output_rows
 
 def main():
@@ -65,7 +69,7 @@ def main():
         df = read_month(year, month)
         rows = load_month(client,df,year,month)
         total += rows
-    print(f"Tổng {total:,} dòng")
+    logger.info(f"Tổng {total:,} dòng")
 
 if __name__ == "__main__":
     main()
